@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz CIEE/SC - Resolução de Conflitos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#004f93;color:#071b3a}
+.header{background:#fff;padding:18px 26px;display:flex;align-items:center;gap:22px;border-bottom:6px solid #0057a8}
+.header img{height:70px}
+.header h1{margin:0;color:#0057a8;font-size:26px}
+.header p{margin:4px 0 0;color:#444}
+.app{max-width:980px;margin:24px auto;background:#fff;border-radius:22px;box-shadow:0 12px 35px rgba(0,0,0,.25);overflow:hidden}
+.content{padding:26px}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.score div{background:#eef6ff;border-radius:12px;padding:12px;text-align:center;font-weight:bold;color:#0057a8}
+.progress{height:12px;background:#d9eaf8;border-radius:30px;overflow:hidden;margin:16px 0}
+#bar{height:100%;width:0%;background:#0057a8;transition:.3s}
+.card{background:#f5faff;border:1px solid #d8e9f8;border-radius:18px;padding:24px;margin-top:16px}
+h2{color:#0057a8;margin-top:0}
+.situacao{font-size:18px;line-height:1.55;white-space:pre-line}
+.question{background:#e8f4ff;border-left:8px solid #0057a8;padding:16px;border-radius:14px;margin:18px 0;font-size:20px;font-weight:bold;color:#0057a8}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+button{border:0;border-radius:14px;padding:16px;background:#0057a8;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{background:#0072ce}
+.option{background:white;color:#071b3a;border:2px solid #cfe2f3;text-align:left;min-height:130px}
+.option:hover{background:#eef6ff;color:#071b3a}
+.feedback{font-size:18px;line-height:1.5;background:#e8f4ff;border-left:8px solid #0057a8;padding:18px;border-radius:14px}
+textarea{width:100%;min-height:120px;border:1px solid #b8d4ec;border-radius:12px;padding:14px;font-size:16px;margin-top:8px}
+.final{text-align:center;font-size:18px}
+.final strong{font-size:44px;color:#0057a8}
+.footer{background:#003b70;color:white;text-align:center;padding:16px;font-size:14px}
+@media(max-width:760px){
+.header{display:block;text-align:center}
+.score,.options{grid-template-columns:1fr}
+.header img{height:58px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+<img src="data:image/png;base64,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" alt="CIEE Santa Catarina">
+<div>
+<h1>Quiz Interativo</h1>
+<p>Resolução de Conflitos no Ambiente de Trabalho</p>
+</div>
+</header>
+
+<main class="content">
+<div class="score">
+<div>💬 Comunicação: <span id="c">0</span></div>
+<div>🤝 Empatia: <span id="e">0</span></div>
+<div>⚖️ Ética: <span id="t">0</span></div>
+<div>👥 Equipe: <span id="q">0</span></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<section id="appArea" class="card"></section>
+</main>
+
+<div class="footer">Atividade educativa para jovens aprendizes • CIEE Santa Catarina</div>
+</div>
+
+<script>
+const cenarios=[
+{t:"Cenário 1 – O Trabalho em Equipe",s:`Você é jovem aprendiz no setor administrativo. Seu grupo precisa entregar uma planilha até o fim do dia.
+
+João reclama que Ana não fez sua parte.
+
+João fala em voz alta: "Sempre sobra para mim! Ela nunca ajuda."
+
+Ana responde: "Você nem perguntou se eu precisava de ajuda."
+
+O clima fica pesado e todos ficam olhando.`,p:"Qual a melhor forma de agir?",r:"Como você resolveria essa situação?",o:[
+["A) Concordar com João e dizer que Ana realmente trabalha pouco.","O conflito aumenta. Ana fica irritada e a equipe perde o foco.",[-2,-2,0,-2]],
+["B) Ignorar a discussão e continuar trabalhando.","Você evita se envolver, mas o problema continua acontecendo.",[0,0,0,-1]],
+["C) Sugerir que cada um explique calmamente sua versão antes de decidir quem está certo.","Boa escolha. A escuta ativa ajuda a entender o problema real e encontrar uma solução justa.",[3,2,1,3]]
+]},
+{t:"Cenário 2 – A Fofoca",s:`Durante o intervalo, alguns colegas comentam que um funcionário poderá ser demitido.
+
+Eles perguntam: "Você também ouviu essa história?"
+
+Você não sabe se a informação é verdadeira.`,p:"Qual a melhor forma de agir diante de um boato?",r:"O que você faria nessa situação?",o:[
+["A) Contar tudo o que ouviu para participar da conversa.","Espalhar informações sem confirmação pode prejudicar pessoas e gerar insegurança na empresa.",[-1,-2,-3,-1]],
+["B) Dizer que não sabe se é verdade e que prefere não espalhar rumores.","Excelente atitude. Ética profissional também significa cuidar da informação que circula.",[1,2,3,1]],
+["C) Publicar a informação no grupo de WhatsApp.","Essa escolha pode causar grande confusão e prejudicar a confiança dentro da equipe.",[-2,-3,-5,-2]]
+]},
+{t:"Cenário 3 – Feedback do Supervisor",s:`Seu supervisor avalia um relatório que você entregou.
+
+Ele diz: "Seu relatório ficou bom, mas precisa melhorar a organização."
+
+Você sente que se esforçou bastante e fica um pouco incomodado.`,p:"Que tipo de atitude você tomaria?",r:"Como você reagiria a esse feedback?",o:[
+["A) Responder: 'Então faça você'.","Responder de forma agressiva prejudica sua imagem profissional e dificulta o aprendizado.",[-3,-1,-1,-2]],
+["B) Perguntar o que pode melhorar e fazer as correções.","Ótima escolha. Receber feedback com maturidade é uma habilidade importante no mundo do trabalho.",[3,1,2,2]],
+["C) Não responder nada, mas passar a fazer o trabalho sem vontade.","Guardar a insatisfação pode afetar sua motivação. O melhor caminho é dialogar com respeito.",[-1,0,0,-1]]
+]},
+{t:"Cenário 4 – Cliente Irritado",s:`Um cliente chega ao atendimento reclamando:
+
+"Estou esperando faz meia hora! Isso é um absurdo!"
+
+Ele fala alto e parece muito irritado.`,p:"Como agir para reduzir o conflito?",r:"Como você lidaria com esse cliente?",o:[
+["A) Responder no mesmo tom.","Quando respondemos com agressividade, o conflito tende a crescer ainda mais.",[-4,-3,-1,-1]],
+["B) Escutar com calma, pedir desculpas pelo transtorno e procurar uma solução.","Excelente. Escutar, acolher e buscar solução são atitudes fundamentais em situações de tensão.",[3,3,2,1]],
+["C) Dizer que o problema não é seu.","Essa frase passa falta de responsabilidade e pode piorar a imagem da empresa.",[-2,-2,-2,-1]]
+]},
+{t:"Cenário 5 – Erro no Trabalho",s:`Você percebe que um colega enviou um documento com um erro importante.
+
+Ele ainda não percebeu.
+
+O erro pode causar problemas se chegar ao cliente.`,p:"Qual seria a atitude mais profissional?",r:"Se fosse você, o que faria ao notar o erro?",o:[
+["A) Rir da situação e comentar com outros colegas.","Expor o erro de alguém gera vergonha e reduz a confiança dentro da equipe.",[-2,-3,-2,-3]],
+["B) Conversar com ele em particular e ajudar a corrigir o erro.","Excelente escolha. Corrigir em particular demonstra respeito, cooperação e responsabilidade.",[2,3,3,3]],
+["C) Não falar nada.","O silêncio pode permitir que o problema cresça. Responsabilidade também é ajudar a prevenir prejuízos.",[-1,0,-1,-2]]
+]}
+];
+
+let i=0,pts=[0,0,0,0],respostas=[];
+const area=document.getElementById("appArea");
+function update(){c.textContent=pts[0];e.textContent=pts[1];t.textContent=pts[2];q.textContent=pts[3];bar.style.width=(i/cenarios.length*100)+"%";}
+function start(){i=0;pts=[0,0,0,0];respostas=[];show();}
+function show(){
+update();
+let x=cenarios[i];
+area.innerHTML=`<h2>${x.t}</h2><p class="situacao">${x.s}</p><div class="question">${x.p}</div><div class="options"></div>`;
+let ops=area.querySelector(".options");
+x.o.forEach((op,n)=>{let b=document.createElement("button");b.className="option";b.textContent=op[0];b.onclick=()=>pick(n);ops.appendChild(b);});
+}
+function pick(n){
+let x=cenarios[i],op=x.o[n];
+for(let k=0;k<4;k++)pts[k]+=op[2][k];
+update();
+area.innerHTML=`<h2>Consequência da escolha</h2><div class="feedback">${op[1]}</div><div class="question">${x.r}</div><textarea id="resp" placeholder="Digite aqui sua resposta..."></textarea><button onclick="next()">Avançar</button>`;
+}
+function next(){
+let txt=document.getElementById("resp")?.value||"";
+respostas.push(txt);
+i++;
+if(i<cenarios.length)show();else end();
+}
+function end(){
+bar.style.width="100%";
+let s=pts.reduce((a,b)=>a+b,0),m="Algumas escolhas aumentaram os conflitos. Refaça buscando mais diálogo, respeito e cooperação.";
+if(s>=25)m="Excelente! Você demonstrou maturidade, empatia, ética e boa comunicação para resolver conflitos.";
+else if(s>=15)m="Bom desempenho! Continue praticando escuta ativa e comunicação respeitosa.";
+else if(s>=5)m="Você acertou alguns caminhos, mas ainda pode melhorar sua forma de lidar com conflitos.";
+area.innerHTML=`<div class="final"><h2>Resultado Final</h2><p>Sua pontuação foi:</p><strong>${s} pontos</strong><p>${m}</p><button onclick="start()">Refazer o desafio</button></div>`;
+}
+area.innerHTML=`<h2>Bem-vindo!</h2><p class="situacao">Leia cada situação, escolha uma atitude e depois escreva sua resposta pessoal para refletir sobre resolução de conflitos no ambiente de trabalho.</p><button onclick="start()">Começar o desafio</button>`;
+</script>
+</body>
+</html>
